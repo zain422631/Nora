@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#091321"><title>NORA AI Assistant</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#091321;color:#eef7ff;font-family:system-ui,Arial,sans-serif;min-height:100vh}
+main{max-width:760px;margin:auto;padding:16px;display:flex;flex-direction:column;min-height:100vh}
+header{display:flex;align-items:center;gap:12px;margin-bottom:16px}.logo{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#62e6dc,#7469ec);display:grid;place-items:center;color:#071522;font-size:28px;font-weight:bold}
+h1{margin:0;font-size:24px}.muted,.note{color:#9db0c5}.panel{background:#111f32;border:1px solid #263950;border-radius:20px;padding:15px;margin-bottom:14px}
+#chat{height:55vh;min-height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:88%;padding:12px 15px;border-radius:17px;line-height:1.7;white-space:pre-wrap}.bot{background:#1a3045;align-self:flex-start}.me{background:#164d55;align-self:flex-end}
+input{width:100%;padding:14px;border-radius:13px;background:#091625;border:1px solid #263950;color:white;font-size:16px;margin:5px 0}
+button{padding:12px 15px;border:0;border-radius:13px;background:#62e6dc;color:#06202a;font-size:15px;font-weight:bold;margin:4px;cursor:pointer}
+.secondary{background:#263950;color:white}form{display:flex;gap:6px}form input{flex:1;min-width:0}.note{font-size:12px;line-height:1.6}
+</style></head>
+<body><main>
+<header><div class="logo">N</div><div><h1>NORA</h1><small class="muted">تمہاری ذاتی AI ساتھی ❤️</small></div></header>
+<section class="panel">
+<label for="endpoint">Supabase Chat Function URL</label>
+<input id="endpoint" placeholder="https://PROJECT.supabase.co/functions/v1/chat" dir="ltr">
+<p class="note">اپنا Supabase Function URL یہاں درج کرو۔</p>
+</section>
+<section class="panel" style="flex:1">
+<div id="chat" aria-live="polite"><div class="msg bot">السلام علیکم! 😊 میں NORA ہوں۔ آج تمہارا دن کیسا گزر رہا ہے؟</div></div>
+<form id="form"><input id="message" placeholder="اپنی بات لکھو..." required><button id="send">بھیجو</button></form>
+<button class="secondary" id="mic">🎙️ بول کر بات</button>
+<button class="secondary" id="speak">🔊 جواب سنو</button>
+<button class="secondary" id="clear">گفتگو صاف کرو</button>
+<p class="note">یہ AI چیٹ ڈیمو ہے۔ آواز براؤزر اور Android کی دستیاب سہولت پر منحصر ہے۔ SOS/Emergency شامل نہیں۔</p>
+</section></main>
+<script>
+const $=id=>document.getElementById(id),chat=$("chat");
+let history=[],lastReply="";
+$("endpoint").value=localStorage.getItem("nora_endpoint")||"";
+$("endpoint").onchange=()=>localStorage.setItem("nora_endpoint",$("endpoint").value.trim());
+function add(text,who){const e=document.createElement("div");e.className="msg "+who;e.textContent=text;chat.appendChild(e);chat.scrollTop=chat.scrollHeight;return e}
+async function sendMessage(text){
+ text=text.trim();if(!text)return;
+ const endpoint=$("endpoint").value.trim();if(!endpoint){add("پہلے Supabase URL درج کرو۔","bot");return}
+ add(text,"me");history.push({role:"user",content:text});$("message").value="";$("send").disabled=true;
+ const waiting=add("اچھا، سوچ رہی ہوں…","bot");
+ try{
+  const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:history.slice(-16)})});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||"Server error");
+  lastReply=data.reply||"جواب نہیں ملا۔";waiting.textContent=lastReply;history.push({role:"assistant",content:lastReply});
+ }catch(err){waiting.textContent="معذرت، رابطے میں مسئلہ ہے: "+err.message}
+ finally{$("send").disabled=false;$("message").focus()}
+}
+$("form").onsubmit=e=>{e.preventDefault();sendMessage($("message").value)};
+$("clear").onclick=()=>{history=[];lastReply="";chat.innerHTML="";add("چلو نئی گفتگو شروع کرتے ہیں۔ 😊","bot")};
+$("speak").onclick=()=>{if(!lastReply)return;if(!("speechSynthesis"in window)){add("آواز کی سہولت دستیاب نہیں۔","bot");return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(lastReply);u.lang="ur-PK";u.rate=.94;const vs=speechSynthesis.getVoices();const v=vs.find(x=>x.lang.toLowerCase().startsWith("ur"))||vs.find(x=>x.lang.toLowerCase().startsWith("hi"));if(v)u.voice=v;speechSynthesis.speak(u)};
+$("mic").onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){add("اس براؤزر میں Voice Recognition دستیاب نہیں۔","bot");return}const r=new SR();r.lang="ur-PK";r.interimResults=false;r.onresult=e=>sendMessage(e.results[0][0].transcript);r.onerror=()=>add("آواز سمجھنے میں مسئلہ ہوا۔","bot");r.start()};
+</script></body></html>
