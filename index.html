@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#081321">
+<meta name="description" content="NORA personal assistant demo">
+<link rel="manifest" href="manifest.webmanifest">
+<title>NORA — Personal Assistant</title>
+<style>
+:root{color-scheme:dark;--bg:#07111f;--panel:#101e30;--line:#263a52;--cyan:#53e0df;--violet:#9d8cff;--muted:#9eb0c4}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#17334b 0,transparent 45%),var(--bg);color:#eef7ff;font-family:system-ui,"Noto Nastaliq Urdu","Noto Sans Arabic",sans-serif;min-height:100vh}
+main{width:min(100%,680px);margin:auto;padding:18px 15px 35px}.top{display:flex;align-items:center;justify-content:space-between;margin:10px 0 20px}.brand{display:flex;align-items:center;gap:11px}.orb{width:46px;height:46px;border-radius:16px;background:linear-gradient(140deg,var(--cyan),var(--violet));display:grid;place-items:center;color:#071321;font-weight:900;font-size:22px;box-shadow:0 0 28px #53e0df44}.brand h1{font-size:21px;margin:0;letter-spacing:2px}.brand small{color:var(--muted)}.status{font-size:12px;color:#8ce8ce;border:1px solid #286b60;padding:6px 10px;border-radius:20px}
+.hero,.panel{background:linear-gradient(145deg,#14263aee,#0c1929ee);border:1px solid var(--line);border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:0 14px 35px #0003}
+.hero{text-align:center;padding:24px 18px}.pulse{height:94px;width:94px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;background:radial-gradient(circle,#3b7183,#142b40 68%);border:1px solid #5ce0d7;box-shadow:0 0 0 9px #53e0df12,0 0 35px #53e0df30;font-size:34px}.hero h2{margin:0 0 6px;font-size:21px}.hero p{color:var(--muted);margin:0;font-size:14px;line-height:1.8}
+.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:17px}.action,button{border:1px solid #31506a;background:#152b40;color:#effaff;padding:12px 13px;border-radius:14px;font:inherit;cursor:pointer}.action{display:flex;align-items:center;justify-content:center;gap:8px}.action.primary{background:linear-gradient(120deg,#1d6670,#49447e);border:0}.action:active,button:active{transform:scale(.98)}
+h3{font-size:16px;margin:0 0 12px}.chatlog{height:230px;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:3px}.msg{max-width:88%;padding:10px 13px;border-radius:15px;line-height:1.7;font-size:14px;white-space:pre-wrap}.bot{align-self:flex-start;background:#1a3046;border:1px solid #2b4962;border-bottom-right-radius:4px}.user{align-self:flex-end;background:#285b66;border-bottom-left-radius:4px}.composer{display:flex;gap:8px;margin-top:12px}.composer input{min-width:0;flex:1;background:#081625;border:1px solid #30485e;border-radius:13px;padding:12px;color:white;font:inherit}.composer button{background:#236c72;border:0;min-width:55px}.muted{color:var(--muted);font-size:12px;line-height:1.7}.tools{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.tools button{font-size:14px;text-align:right}.danger{border-color:#713d4a;background:#381e2b}.reminder{display:flex;gap:8px}.reminder input{flex:1;min-width:0;background:#081625;border:1px solid #30485e;border-radius:12px;padding:10px;color:white;font:inherit}
+footer{text-align:center;color:#8297ad;font-size:11px;padding:10px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#e8fbff;color:#09202c;padding:11px 16px;border-radius:12px;box-shadow:0 8px 25px #0008;display:none;max-width:90%;z-index:5}
+@media(min-width:560px){main{padding-top:28px}.hero{padding:30px}}
+</style>
+</head>
+<body>
+<main>
+ <header class="top"><div class="brand"><div class="orb">N</div><div><h1>NORA</h1><small>تمہارا ذاتی اسسٹنٹ</small></div></div><span class="status">● ڈیمو فعال</span></header>
+ <section class="hero">
+  <div class="pulse">✦</div><h2>السلام علیکم! میں NORA ہوں</h2>
+  <p>تم مجھ سے اردو میں بات کر سکتے ہو۔ نیچے مائیک دباؤ یا اپنا پیغام لکھو۔</p>
+  <div class="actions">
+   <button class="action primary" id="listen">🎙️ بول کر بات کرو</button>
+   <button class="action" id="speakWelcome">🔊 آواز سنو</button>
+  </div>
+ </section>
+ <section class="panel">
+  <h3>💬 بات چیت</h3>
+  <div class="chatlog" id="chat" aria-live="polite"><div class="msg bot">وعلیکم السلام! میں ابھی ڈیمو ہوں۔ تم مجھ سے وقت، ریمائنڈر یا لوکیشن کے بارے میں پوچھ سکتے ہو۔</div></div>
+  <div class="composer"><input id="message" placeholder="یہاں پیغام لکھو..." autocomplete="off"><button id="send">بھیجو</button></div>
+  <p class="muted">وائس فیچر براؤزر اور فون کی زبان/اجازت کے مطابق کام کرے گا۔</p>
+ </section>
+ <section class="panel">
+  <h3>🧰 اسسٹنٹ کے کام</h3>
+  <div class="tools">
+   <button id="time">🕒 ابھی کیا وقت ہے؟</button>
+   <button id="location">📍 میری لوکیشن</button>
+   <button id="reminderBtn">⏰ ریمائنڈر لگاؤ</button>
+   <button id="install">📲 ہوم اسکرین پر لگاؤ</button>
+  </div>
+  <div id="reminderArea" hidden style="margin-top:13px">
+   <div class="reminder"><input id="reminderText" placeholder="مثلاً دوا یاد دلانا"><button id="saveReminder">محفوظ</button></div>
+   <p class="muted">یہ ڈیمو ریمائنڈر اسی صفحے کے کھلے رہنے پر اطلاع دے گا؛ بند ایپ میں قابلِ اعتماد الارم نہیں۔</p>
+  </div>
+ </section>
+ <section class="panel">
+  <h3>🆘 ایمرجنسی</h3>
+  <p class="muted">یہ صرف آزمائشی بٹن ہے۔ ابھی کسی کو کال، SMS یا لوکیشن نہیں بھیجی جاتی۔ حقیقی ایمرجنسی سروس کے طور پر استعمال نہ کریں۔</p>
+  <button class="action danger" id="sos" style="width:100%">🆘 SOS ڈیمو آزمائیں</button>
+ </section>
+ <footer>NORA Demo • ابھی تجرباتی ورژن ہے، مکمل AI یا ایمرجنسی سروس نہیں۔</footer>
+</main>
+<div id="toast" role="status"></div>
+<script>
+const $=id=>document.getElementById(id);
+function toast(t){const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.style.display='none',3500)}
+function add(text,who='bot'){const el=document.createElement('div');el.className='msg '+who;el.textContent=text;$('chat').appendChild(el);$('chat').scrollTop=$('chat').scrollHeight}
+function say(t){if(!('speechSynthesis'in window)){toast('اس براؤزر میں آواز دستیاب نہیں۔');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ur-PK';u.rate=.92;speechSynthesis.speak(u)}
+function answer(q){const s=q.toLowerCase();let a;
+ if(/وقت|time|ٹائم/.test(s)){a='ابھی وقت '+new Date().toLocaleTimeString('ur-PK',{hour:'2-digit',minute:'2-digit'})+' ہے۔'}
+ else if(/سلام|السلام|hello|hi/.test(s)){a='وعلیکم السلام! کیسے ہو دوست؟ آج میں تمہاری کیا مدد کروں؟'}
+ else if(/نام|کون ہو/.test(s)){a='میرا نام NORA ہے۔ میں تمہارا ذاتی اسسٹنٹ بننے کے لیے تیار کیا جا رہا ہوں۔'}
+ else if(/لوکیشن|کہاں|مقام/.test(s)){a='لوکیشن دیکھنے کے لیے نیچے “میری لوکیشن” کا بٹن دباؤ اور اجازت دو۔'}
+ else if(/یاد|ریمائنڈر|یاددہانی/.test(s)){a='ریمائنڈر بنانے کے لیے “ریمائنڈر لگاؤ” والا بٹن استعمال کرو۔'}
+ else {a='میں نے تمہاری بات پڑھی: “'+q+'”۔ ابھی یہ ڈیمو ہے، اس لیے میرے جوابات محدود ہیں۔ اگلے ورژن میں اصل AI جوڑیں گے۔'}
+ add(a);say(a)}
+function send(){const v=$('message').value.trim();if(!v)return;add(v,'user');$('message').value='';setTimeout(()=>answer(v),250)}
+$('send').onclick=send;$('message').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+$('listen').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast('اس براؤزر میں وائس ٹائپنگ دستیاب نہیں۔ کی بورڈ کا مائیک استعمال کرو۔');return}const r=new SR();r.lang='ur-PK';r.interimResults=false;r.onstart=()=>toast('سن رہی ہوں… اب بولو');r.onresult=e=>{const t=e.results[0][0].transcript;$('message').value=t;add(t,'user');answer(t)};r.onerror=()=>toast('مائیک کی اجازت یا نیٹ ورک چیک کرو۔');r.start()};
+$('speakWelcome').onclick=()=>say('السلام علیکم! میں نورا ہوں۔ تم مجھ سے اردو میں بات کر سکتے ہو۔');
+$('time').onclick=()=>{const t='ابھی '+new Date().toLocaleTimeString('ur-PK',{hour:'2-digit',minute:'2-digit'})+' بجے ہیں۔';add(t);say(t)};
+$('location').onclick=()=>{if(!navigator.geolocation){toast('اس براؤزر میں لوکیشن دستیاب نہیں۔');return}toast('لوکیشن کی اجازت مانگی جا رہی ہے…');navigator.geolocation.getCurrentPosition(p=>{const t='تمہاری لوکیشن کے نقاط: '+p.coords.latitude.toFixed(4)+', '+p.coords.longitude.toFixed(4);add(t);say('لوکیشن مل گئی ہے۔');},e=>toast('لوکیشن نہیں مل سکی۔ اجازت اور فون کی GPS سیٹنگ چیک کرو۔'),{enableHighAccuracy:true,timeout:12000})};
+$('reminderBtn').onclick=()=>{$('reminderArea').hidden=!$('reminderArea').hidden};
+$('saveReminder').onclick=()=>{const t=$('reminderText').value.trim();if(!t){toast('پہلے یاددہانی لکھو۔');return}if('Notification'in window&&Notification.permission==='default')Notification.requestPermission();const msg='یاددہانی: '+t;add(msg);toast('ڈیمو یاددہانی 10 سیکنڈ بعد آئے گی۔');setTimeout(()=>{if('Notification'in window&&Notification.permission==='granted')new Notification('NORA',{body:msg});else toast(msg);say(msg)},10000);$('reminderText').value=''};
+$('sos').onclick=()=>{if(confirm('یہ صرف ڈیمو ہے۔ کوئی کال یا SMS نہیں جائے گا۔ کیا تم اسے آزمانا چاہتے ہو؟'))toast('SOS ڈیمو مکمل۔ حقیقی مدد کے لیے مقامی ایمرجنسی سروس سے رابطہ کرو۔')};
+let installPrompt;$('install').onclick=()=>{if(installPrompt){installPrompt.prompt();installPrompt.userChoice.then(()=>installPrompt=null)}else toast('Chrome مینو ⋮ کھولو اور “Add to Home screen” منتخب کرو۔')};
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
